@@ -14,7 +14,7 @@ async def admin_home_view(
 ):
     return templates.TemplateResponse(
         request=request, 
-        name="admin.html",
+        name="workspace.html",
         context={
             "user": user
         }

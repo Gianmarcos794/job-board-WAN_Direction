@@ -24,8 +24,28 @@
     </form>
 
     {% for message in get_flashed_messages(request) %}
-    <div class="alert alert-{{ message.type }} mb-0" role="alert">{{ message.message }}</div>
+    <div class="alert alert-{{ message.type }} mb-3" role="alert">{{ message.message }}</div>
     {% endfor %}
+
+    <div class="demo-accounts">
+      <p class="demo-accounts-title">Demo accounts <span>(click to fill)</span></p>
+      <div class="demo-accounts-list">
+        <button type="button" class="demo-chip" data-u="grad.dcit" data-p="grad-dev">Graduate · DCIT</button>
+        <button type="button" class="demo-chip" data-u="grad.other" data-p="grad-dev">Graduate · not eligible</button>
+        <button type="button" class="demo-chip" data-u="employer" data-p="employer-dev">Employer</button>
+        <button type="button" class="demo-chip" data-u="employer2" data-p="employer-dev">Employer 2</button>
+        <button type="button" class="demo-chip" data-u="admin" data-p="admin-dev">Admin</button>
+      </div>
+    </div>
   </div>
+<script>
+  document.querySelectorAll(".demo-chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.getElementById("username").value = b.dataset.u;
+      document.getElementById("password").value = b.dataset.p;
+      document.getElementById("password").form.querySelector("button[type=submit]").focus();
+    });
+  });
+</script>
 </div>
 {% endblock %}

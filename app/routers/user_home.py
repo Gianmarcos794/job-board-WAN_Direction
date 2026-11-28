@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import status
 from app.dependencies.session import SessionDep
-from app.dependencies.auth import AuthDep, IsUserLoggedIn, get_current_user, is_admin
+from app.dependencies.auth import AuthDep
 from . import router, templates
 
 
@@ -10,12 +10,16 @@ from . import router, templates
 async def user_home_view(
     request: Request,
     user: AuthDep,
-    db:SessionDep
+    db: SessionDep,
 ):
+    # Admins have their own entry point; everyone else gets the role-aware workspace.
+    if user.role == "admin":
+        return RedirectResponse(
+            url=request.url_for("admin_home_view"),
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
     return templates.TemplateResponse(
-        request=request, 
-        name="app.html",
-        context={
-            "user": user
-        }
+        request=request,
+        name="workspace.html",
+        context={"user": user},
     )

@@ -19,7 +19,22 @@
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Password</label>
-        <input class="form-control" type="password" id="password" name="password" required>
+        <input class="form-control" type="password" id="password" name="password" minlength="6" required>
+        <div class="form-text">At least 6 characters.</div>
+      </div>
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6">I am a…</legend>
+        <div class="role-choice">
+          <input type="radio" class="btn-check" name="role" id="role-graduate" value="graduate" checked>
+          <label class="btn btn-outline-dark" for="role-graduate"><strong>Graduate</strong><small>Find and apply to roles</small></label>
+          <input type="radio" class="btn-check" name="role" id="role-employer" value="employer">
+          <label class="btn btn-outline-dark" for="role-employer"><strong>Employer</strong><small>Post roles, review applicants</small></label>
+        </div>
+      </fieldset>
+      <div class="mb-3" id="resume-field">
+        <label class="form-label" for="resume_text">Resume <span class="text-muted">(optional, you can add it when you apply)</span></label>
+        <textarea class="form-control" id="resume_text" name="resume_text" rows="3" placeholder="Skills, experience, education…"></textarea>
+        <div class="form-text">Graduates can browse straight away. An admin adds DCIT graduates to the eligibility list before they can apply.</div>
       </div>
       <div class="d-grid gap-2 mb-3">
         <button class="btn btn-primary btn-lg" type="submit">Register</button>
@@ -32,4 +47,15 @@
     </form>
   </div>
 </div>
+<script>
+  (function () {
+    var field = document.getElementById("resume-field");
+    function sync() {
+      var role = document.querySelector('input[name="role"]:checked').value;
+      field.style.display = role === "graduate" ? "" : "none";
+    }
+    document.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", sync); });
+    sync();
+  })();
+</script>
 {% endblock %}

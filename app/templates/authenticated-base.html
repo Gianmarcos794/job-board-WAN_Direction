@@ -5,13 +5,13 @@
   <header class="app-topbar">
     <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard</a>
     <nav class="app-topnav" aria-label="App">
-      <a class="{{ 'is-active' if request.url.path.startswith('/app') }}" href="{{ url_for('user_home_view') }}">Home</a>
+      <a class="is-active" href="{{ url_for('admin_home_view') if user.role == 'admin' else url_for('user_home_view') }}">Workspace</a>
       <a href="/docs">API docs</a>
+      <span class="app-user"><span class="app-user-role">{{ user.role }}</span> {{ user.username }}</span>
       <a href="{{ url_for('logout') }}">Sign out</a>
-      <span>{{ user.username }}</span>
     </nav>
   </header>
-  <main class="app-main">
+  <main class="app-main {% block main_class %}{% endblock %}">
     {% for message in get_flashed_messages(request) %}
     <div class="alert alert-{{ message.type }}" role="alert">{{ message.message }}</div>
     {% endfor %}

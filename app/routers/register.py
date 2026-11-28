@@ -21,11 +21,28 @@ def signup_user(request:Request, db:SessionDep,
     username: str = Form(),
     email: str = Form(),
     password: str = Form(),
+    role: str = Form("graduate"),
+    resume_text: str = Form(""),
 ):
+    # Job board sign-up: people register as a graduate or an employer. Admins
+    # are seeded, and a graduate only becomes eligible to apply once an admin
+    # adds them to the DCIT eligibility list.
+    if role not in ("graduate", "employer"):
+        flash(request, "Choose whether you are a graduate or an employer", "danger")
+        return RedirectResponse(url=request.url_for("register_view"), status_code=status.HTTP_303_SEE_OTHER)
+    if len(password) < 6:
+        flash(request, "Password must be at least 6 characters", "danger")
+        return RedirectResponse(url=request.url_for("register_view"), status_code=status.HTTP_303_SEE_OTHER)
     user_repo = UserRepository(db)
     auth_service = AuthService(user_repo)
     try:
-        user = auth_service.register_user(username, email, password)
+        user = auth_service.register_user(
+            username,
+            email,
+            password,
+            role=role,
+            resume_text=resume_text.strip() if role == "graduate" else None,
+        )
         flash(request, "Registration completed! Sign in now!")
         return RedirectResponse(url=request.url_for("login_view"), status_code=status.HTTP_303_SEE_OTHER)
     except Exception as e:

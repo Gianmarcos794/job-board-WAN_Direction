@@ -34,6 +34,10 @@ JSON login: `POST /api/auth/login` with `{"email","password"}`.
 
 See [`ASSIGNMENT.md`](ASSIGNMENT.md) and [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
+## The website
+
+Sign in at `/login`, or register at `/register` as a graduate or an employer. Graduates, employers and admins each get their own screens in one workspace (`/app`, `/admin`). See [`docs/WEBSITE.md`](docs/WEBSITE.md) for demo accounts, which screen covers which requirement, and a presentation script.
+
 ## Tests
 
 ```bash

@@ -1,0 +1,16 @@
+{% extends "authenticated-base.html" %}
+{% block title %}{{ 'Admin' if user.role == 'admin' else 'Workspace' }} · HireBoard{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+
+{% block subpage_content %}
+<div id="hb-root" data-role="{{ user.role }}" data-username="{{ user.username }}">
+  <p class="hb-loading">Loading your workspace…</p>
+</div>
+<noscript>
+  <div class="alert alert-warning">HireBoard needs JavaScript to show your workspace.</div>
+</noscript>
+{% endblock %}
+
+{% block subpage_scripts %}
+<script src="{{ url_for('static', path='js/app.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

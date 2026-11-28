@@ -24,6 +24,10 @@
     <p class="landing-lead">
       Post roles, review applicants, and move hiring forward — without losing the thread.
     </p>
+    <div class="landing-jobs" id="landing-jobs" hidden>
+      <p class="landing-jobs-title">Open roles right now</p>
+      <ul id="landing-jobs-list"></ul>
+    </div>
     <div class="landing-cta">
       {% if user_logged_in %}
       <a class="btn-landing btn-landing-primary" href="{{ app_home }}">Continue</a>
@@ -35,7 +39,21 @@
   </main>
 
   <footer class="landing-foot">
-    After <code>python manage.py init</code>: employer@example.com / employer-dev · admin@example.com / admin-dev
+    Demo sign-ins (username / password): <code>grad.dcit / grad-dev</code> · <code>employer / employer-dev</code> · <code>admin / admin-dev</code>
   </footer>
 </div>
+<script>
+  fetch("/api/jobs").then(function (r) { return r.ok ? r.json() : { jobs: [] }; }).then(function (data) {
+    var jobs = (data.jobs || []).slice(0, 3);
+    if (!jobs.length) return;
+    var list = document.getElementById("landing-jobs-list");
+    jobs.forEach(function (j) {
+      var li = document.createElement("li");
+      var t = document.createElement("strong"); t.textContent = j.title;
+      var c = document.createElement("span"); c.textContent = " · " + j.company;
+      li.appendChild(t); li.appendChild(c); list.appendChild(li);
+    });
+    document.getElementById("landing-jobs").hidden = false;
+  }).catch(function () {});
+</script>
 {% endblock %}
