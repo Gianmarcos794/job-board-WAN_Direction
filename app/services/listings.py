@@ -115,6 +115,25 @@ def list_pending_for_admin() -> list[dict[str, Any]]:
         return [r.model_dump() for r in rows]
 
 
+def list_all_for_admin() -> list[dict[str, Any]]:
+    with Session(engine) as session:
+        rows = ListingRepository(session).list_all()
+        return [r.model_dump() for r in rows]
+
+
+def list_for_employer(employer_id: int) -> dict[str, Any]:
+    user = get_user(employer_id)
+    if not user or user["role"] != "employer":
+        return _fail(403, "employers only")
+    with Session(engine) as session:
+        rows = [
+            r.model_dump()
+            for r in ListingRepository(session).list_all()
+            if r.employer_id == employer_id
+        ]
+        return {"ok": True, "listings": rows}
+
+
 def _validate_listing_fields(
     apply_mode: str, deadline: str, external_url: str | None
 ) -> dict[str, Any] | None:
