@@ -1,13 +1,75 @@
 {% extends "authenticated-base.html" %}
-{% block title %}Admin · HireBoard{% endblock %}
+{% block title %}Admin Console · HireBoard{% endblock %}
 
 {% block subpage_content %}
-<h1>Admin</h1>
-<p>
-  Review pending listings, publish, and export applicant packages through the API.
-</p>
-<div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/api/admin/listings/pending?actor_id={{ user.id }}">Pending listings</a>
+<div
+  id="adminApp"
+  data-page="admin"
+  data-actor-id="{{ user.id }}"
+  data-role="{{ user.role }}"
+>
+  <div class="board-header">
+    <div>
+      <h1>Admin Console</h1>
+      <p class="mb-0">
+        Review pending listings, publish or unpublish jobs, extend deadlines, notify subscribers, and export applicant packages.
+      </p>
+    </div>
+    <div class="board-header-actions">
+      <button id="refreshAdminBtn" class="btn btn-outline-dark btn-sm" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <div id="boardFeedback" class="d-none alert mt-3 mb-0" role="alert"></div>
+
+  <ul class="nav nav-tabs board-tabs mt-4" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#adminPendingPane" type="button" role="tab">
+        Pending Review <span id="pendingCountBadge" class="badge text-bg-warning ms-1">0</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#adminAllPane" type="button" role="tab">
+        All Listings &amp; Exports
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content pt-4">
+    <div class="tab-pane fade show active" id="adminPendingPane" role="tabpanel">
+      <div id="adminPendingList" class="board-stack">
+        <div class="board-empty">Loading pending listings…</div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="adminAllPane" role="tabpanel">
+      <div id="adminAllList" class="board-stack">
+        <div class="board-empty">Loading all listings…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Applicants & Export Drawer -->
+  <section id="adminExportSection" class="board-card mt-4 d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 mb-0" id="adminExportHeading">Applicant Package</h2>
+        <small class="text-muted">Admins can view/export applicant data and audit history; only the owning employer may advance lifecycle states.</small>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="downloadExportBtn" class="btn btn-sm btn-dark" type="button">Download JSON</button>
+        <button id="closeExportBtn" class="btn btn-sm btn-outline-secondary" type="button">Close</button>
+      </div>
+    </div>
+    <div id="adminApplicantsCards" class="board-stack mb-3"></div>
+    <details>
+      <summary class="small text-muted" style="cursor: pointer;">Raw JSON export payload</summary>
+      <pre id="adminExportJson" class="export-pre mt-2 mb-0"></pre>
+    </details>
+  </section>
 </div>
+{% endblock %}
+
+{% block subpage_scripts %}
+<script src="{{ url_for('static', path='js/app.js') }}"></script>
 {% endblock %}

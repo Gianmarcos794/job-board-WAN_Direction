@@ -100,6 +100,19 @@ def pending(actor_id: int) -> dict[str, Any]:
     return {"listings": listings.list_pending_for_admin()}
 
 
+@router.get("/admin/listings")
+def all_listings_admin(actor_id: int) -> dict[str, Any]:
+    actor = auth.get_user(actor_id)
+    if not actor or actor["role"] != "admin":
+        raise HTTPException(status_code=403, detail="admin only")
+    return {"listings": listings.list_all_for_admin()}
+
+
+@router.get("/employer/listings")
+def employer_listings(actor_id: int) -> dict[str, Any]:
+    return checked(listings.list_for_employer(actor_id))
+
+
 @router.post("/employer/listings")
 def submit_listing(body: ListingBody) -> dict[str, Any]:
     return checked(listings.submit_listing(

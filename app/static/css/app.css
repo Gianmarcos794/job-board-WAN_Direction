@@ -361,3 +361,163 @@ a {
   color: var(--brand-ink);
   border: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent);
 }
+
+/* —— Role-aware Board & Admin UI —— */
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  color: var(--brand-surface);
+}
+
+.role-chip {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-accent) 18%, transparent);
+  color: var(--brand-accent);
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 35%, transparent);
+}
+
+.board-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.board-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-accent {
+  background: var(--brand-accent);
+  color: var(--brand-accent-ink);
+  border: 1px solid color-mix(in srgb, var(--brand-accent-ink) 15%, transparent);
+  font-weight: 600;
+}
+
+.btn-accent:hover {
+  background: color-mix(in srgb, var(--brand-accent) 85%, #000);
+  color: var(--brand-accent-ink);
+}
+
+.board-tabs {
+  border-bottom-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+
+.board-tabs .nav-link {
+  color: var(--brand-muted);
+  font-weight: 600;
+}
+
+.board-tabs .nav-link.active {
+  color: var(--brand-ink);
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent)
+    color-mix(in srgb, var(--brand-ink) 14%, transparent)
+    #ffffff;
+}
+
+.board-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.board-card {
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--brand-ink) 12%, transparent);
+  border-radius: 0.55rem;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(12, 17, 24, 0.04);
+}
+
+.board-card p {
+  max-width: none;
+}
+
+.board-empty {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px dashed color-mix(in srgb, var(--brand-ink) 20%, transparent);
+  border-radius: 0.55rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--brand-muted);
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.85rem;
+  color: var(--brand-muted);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.status-pending,
+.status-submitted {
+  background: #fff3cd;
+  color: #664d03;
+}
+
+.status-published,
+.status-hired {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.status-reviewed {
+  background: #cff4fc;
+  color: #055160;
+}
+
+.status-shortlisted {
+  background: #cfe2ff;
+  color: #084298;
+}
+
+.status-rejected {
+  background: #f8d7da;
+  color: #842029;
+}
+
+.status-unpublished,
+.status-filled {
+  background: #e2e3e5;
+  color: #41464b;
+}
+
+.history-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.85rem;
+  color: var(--brand-muted);
+}
+
+.export-pre {
+  background: #0c1118;
+  color: #e7edf4;
+  padding: 0.9rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  max-height: 280px;
+  overflow: auto;
+}
