@@ -1,0 +1,1455 @@
+{
+  "info": {
+    "_postman_id": "c80ab63e-c58e-48e7-a6e8-ba388de6c6ea",
+    "name": "Job Board API",
+    "description": "End-to-end tests for the job board API on Render: login, listing submission and approval, applying, employer review and the application lifecycle. Run the folders in order; each run creates its own listing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52268253",
+    "_collection_link": "https://go.postman.co/collection/52268253-c80ab63e-c58e-48e7-a6e8-ba388de6c6ea?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response reports healthy\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Verify the service is running."
+          },
+          "response": []
+        },
+        {
+          "name": "List users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is a user array\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array').that.is.not.empty;",
+                  "    body.forEach(u => pm.expect(u).to.have.all.keys('id', 'username', 'email'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Return all registered users (seeded demo users)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returns the admin user\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.user.role).to.eql('admin');",
+                  "    pm.expect(body.user).to.not.have.property('password');",
+                  "    pm.collectionVariables.set('adminId', body.user.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin-dev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sign in the seeded admin and store their id in `adminId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login as employer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returns the employer user\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.user.role).to.eql('employer');",
+                  "    pm.expect(body.user).to.not.have.property('password');",
+                  "    pm.collectionVariables.set('employerId', body.user.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"employer@example.com\",\n  \"password\": \"employer-dev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sign in the seeded employer and store their id in `employerId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login as DCIT graduate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returns the graduate user\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.user.role).to.eql('graduate');",
+                  "    pm.expect(body.user).to.not.have.property('password');",
+                  "    pm.collectionVariables.set('gradId', body.user.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"grad.dcit@example.com\",\n  \"password\": \"grad-dev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sign in the seeded graduate and store their id in `gradId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login as non-DCIT graduate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returns the graduate user\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.user.role).to.eql('graduate');",
+                  "    pm.expect(body.user).to.not.have.property('password');",
+                  "    pm.collectionVariables.set('otherGradId', body.user.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"grad.other@example.com\",\n  \"password\": \"grad-dev\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sign in the seeded graduate and store their id in `otherGradId`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login with wrong password is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Bad credentials return 401."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "Employer submits a listing",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('listingTitle', 'Postman QA Engineer ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Listing is pending review\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.status).to.eql('pending');",
+                  "    pm.collectionVariables.set('listingId', body.listing_id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{listingTitle}}\",\n  \"company\": \"WAN Direction QA\",\n  \"description\": \"Listing created by the Postman test run.\",\n  \"apply_mode\": \"collect\",\n  \"deadline\": \"2099-12-31\",\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/employer/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employer",
+                "listings"
+              ]
+            },
+            "description": "Employer creates a listing; it starts as `pending` until an admin publishes it."
+          },
+          "response": []
+        },
+        {
+          "name": "Employer views own listings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"New listing appears in the employer's list\", function () {",
+                  "    const body = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('listingId'));",
+                  "    pm.expect(body.listings.map(l => l.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employer/listings?actor_id={{employerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employer",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{employerId}}"
+                }
+              ]
+            },
+            "description": "Employer dashboard: own listings with applicant counts."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin views pending listings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"New listing is in the review queue\", function () {",
+                  "    const body = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('listingId'));",
+                  "    pm.expect(body.listings.map(l => l.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/listings/pending?actor_id={{adminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "listings",
+                "pending"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{adminId}}"
+                }
+              ]
+            },
+            "description": "Admin review queue."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate cannot view pending queue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/listings/pending?actor_id={{gradId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "listings",
+                "pending"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{gradId}}"
+                }
+              ]
+            },
+            "description": "Only admins see the review queue."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin publishes the listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Listing is published\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.status).to.eql('published');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actor_id\": {{adminId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/listings/{{listingId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "listings",
+                "{{listingId}}",
+                "publish"
+              ]
+            },
+            "description": "Admin approves the listing so graduates can see it."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate browses jobs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Published listing is visible to graduates\", function () {",
+                  "    const body = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('listingId'));",
+                  "    pm.expect(body.jobs.map(j => j.id)).to.include(id);",
+                  "    body.jobs.forEach(j => pm.expect(j.status).to.eql('published'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs"
+              ]
+            },
+            "description": "Public job list: only open, published listings."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Graduates & Applications",
+      "item": [
+        {
+          "name": "Graduate subscribes to alerts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Subscription saved\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actor_id\": {{gradId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "subscribe"
+              ]
+            },
+            "description": "Eligible DCIT graduate subscribes to new-listing alerts."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate checks subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Graduate is subscribed and eligible\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.subscribed).to.eql(true);",
+                  "    pm.expect(body.eligible).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/subscription?actor_id={{gradId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "subscription"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{gradId}}"
+                }
+              ]
+            },
+            "description": "Subscription status."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate applies to the listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Application is submitted\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.status).to.eql('submitted');",
+                  "    pm.collectionVariables.set('applicationId', body.application_id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": {{listingId}},\n  \"cover_letter\": \"I would like to join your team.\",\n  \"resume_text\": \"Python, FastAPI, SQL.\",\n  \"actor_id\": {{gradId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "applications"
+              ]
+            },
+            "description": "DCIT graduate applies through the board."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate application is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Second application is refused', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": {{listingId}},\n  \"cover_letter\": \"Applying twice.\",\n  \"actor_id\": {{gradId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "applications"
+              ]
+            },
+            "description": "A graduate may apply to a listing only once."
+          },
+          "response": []
+        },
+        {
+          "name": "Non-DCIT graduate cannot apply",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": {{listingId}},\n  \"cover_letter\": \"Please consider me.\",\n  \"actor_id\": {{otherGradId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "applications"
+              ]
+            },
+            "description": "Only DCIT-eligible graduates may apply."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate views own applications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"New application is listed\", function () {",
+                  "    const body = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('applicationId'));",
+                  "    pm.expect(body.applications.map(a => a.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/graduates/applications?actor_id={{gradId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graduates",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{gradId}}"
+                }
+              ]
+            },
+            "description": "Graduate's application tracker."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Employer review & lifecycle",
+      "item": [
+        {
+          "name": "Employer views applicants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Applicant list includes the graduate\", function () {",
+                  "    const body = pm.response.json();",
+                  "    const id = Number(pm.collectionVariables.get('applicationId'));",
+                  "    pm.expect(body.applicants.map(a => a.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/{{listingId}}/applicants?actor_id={{employerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings",
+                "{{listingId}}",
+                "applicants"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{employerId}}"
+                }
+              ]
+            },
+            "description": "Employer reviews who applied."
+          },
+          "response": []
+        },
+        {
+          "name": "Other employer cannot view applicants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/{{listingId}}/applicants?actor_id=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings",
+                "{{listingId}}",
+                "applicants"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Employers only see applicants for their own listings (user 5 = employer2)."
+          },
+          "response": []
+        },
+        {
+          "name": "Employer moves application to reviewed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status is reviewed\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.application.status).to.eql('reviewed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"review\",\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "transition"
+              ]
+            },
+            "description": "Application lifecycle: `review`."
+          },
+          "response": []
+        },
+        {
+          "name": "Employer moves application to shortlisted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status is shortlisted\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.application.status).to.eql('shortlisted');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"shortlist\",\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "transition"
+              ]
+            },
+            "description": "Application lifecycle: `shortlist`."
+          },
+          "response": []
+        },
+        {
+          "name": "Employer moves application to hired",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status is hired\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.ok).to.eql(true);",
+                  "    pm.expect(body.application.status).to.eql('hired');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"accept\",\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "transition"
+              ]
+            },
+            "description": "Application lifecycle: `accept`."
+          },
+          "response": []
+        },
+        {
+          "name": "Illegal transition is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"shortlist\",\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/transition",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "transition"
+              ]
+            },
+            "description": "A hired application cannot go back to shortlisted."
+          },
+          "response": []
+        },
+        {
+          "name": "Application status history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"History records each step\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.history.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/{{applicationId}}/history?actor_id={{employerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "{{applicationId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{employerId}}"
+                }
+              ]
+            },
+            "description": "Audit trail of status changes."
+          },
+          "response": []
+        },
+        {
+          "name": "Graduate notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Graduate was notified\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.notifications).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?actor_id={{gradId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{gradId}}"
+                }
+              ]
+            },
+            "description": "In-app notifications for status changes."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin exports applicants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Export package is JSON\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.format).to.eql('json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/listings/{{listingId}}/export?actor_id={{adminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "listings",
+                "{{listingId}}",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "actor_id",
+                  "value": "{{adminId}}"
+                }
+              ]
+            },
+            "description": "Admin downloads the applicant package."
+          },
+          "response": []
+        },
+        {
+          "name": "Employer marks listing filled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Listing is filled\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.listing.status).to.eql('filled');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actor_id\": {{employerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/employer/listings/{{listingId}}/filled",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employer",
+                "listings",
+                "{{listingId}}",
+                "filled"
+              ]
+            },
+            "description": "Close the listing (also cleans up after the test run)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://job-board-wan-direction.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gradId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherGradId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "listingId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "listingTitle",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "applicationId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
